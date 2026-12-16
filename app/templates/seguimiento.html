@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block titulo %}Seguimiento{% endblock %}{% block contenido %}
+<h1>Seguimiento</h1>
+{% if candidaturas %}<ul class="lista">{% for c in candidaturas %}<li><div class="cuerpo">
+<h2><a href="/oferta/{{ c.oferta_id }}">{{ c.titulo }}</a></h2>
+<p>{{ c.empresa or 'Empresa sin indicar' }} · {{ NOMBRES[c.fuente] }} · {{ METODOS[c.metodo] }} · {{ 'hoy' if c.dias == 0 else 'hace ' ~ c.dias ~ (' día' if c.dias == 1 else ' días') }}{% if c.pdf %} · <a href="/enviado/{{ c.oferta_id }}" target="_blank">Copia del CV</a>{% endif %}</p>
+{% if c.simulada %}<p class="alerta">Simulacro: no se envió nada y no cuenta en las estadísticas.</p>{% endif %}
+{% if c.insistir %}<p class="alerta">Sin respuesta desde hace {{ c.dias }} días. Buen momento para escribir y preguntar.</p>{% endif %}
+<details><summary>{{ 'Notas' if c.notas else 'Añadir notas' }}</summary><form method="post" action="/oferta/{{ c.oferta_id }}/notas"><label>Notas<textarea name="notas" rows="3">{{ c.notas }}</textarea></label><button>Guardar notas</button></form></details></div>
+<form method="post" action="/oferta/{{ c.oferta_id }}/estado"><input type="hidden" name="volver" value="/seguimiento"><label>Estado<select name="estado" data-auto>
+{% for e in ('aplicada', 'entrevista', 'aceptada', 'rechazada') %}<option value="{{ e }}" {% if c.estado == e %}selected{% endif %}>{{ ESTADOS[e] }}</option>{% endfor %}</select></label></form></li>{% endfor %}</ul>
+{% else %}<section class="vacio"><h2>Aún no has aplicado a nada</h2><p>Cuando apliques a una oferta aparecerá aquí, con la copia del CV que enviaste.</p></section>{% endif %}{% endblock %}

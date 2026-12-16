@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block titulo %}Ofertas{% endblock %} · Rastreador de ofertas</title>
+<link rel="stylesheet" href="/static/estilo.css"><script src="/static/app.js" defer></script></head><body>
+<header class="barra"><a class="marca" href="/">Rastreador</a>
+<nav aria-label="Principal">
+{% for url, texto in [('/', 'Ofertas'), ('/seguimiento', 'Seguimiento'), ('/estadisticas', 'Estadísticas'), ('/perfil', 'Mi perfil'), ('/ajustes', 'Ajustes')] %}
+<a href="{{ url }}" {% if ruta == url %}aria-current="page"{% endif %}>{{ texto }}</a>
+{% endfor %}</nav>
+{% if ajustes.modo_prueba %}<a class="prueba" href="/ajustes#prueba">Modo prueba: no se envía nada</a>{% endif %}
+</header>
+<main>
+{% if de_ejemplo %}<form method="post" action="/empezar" class="aviso acciones"><span>Estás viendo un perfil y unas ofertas inventadas para probar.</span><button>Empezar con mis datos</button></form>{% endif %}
+{% for tipo, texto in avisos %}<p class="aviso {{ tipo }}" role="status">{{ texto }}</p>{% endfor %}
+{% block contenido %}{% endblock %}
+</main></body></html>

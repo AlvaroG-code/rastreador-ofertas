@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>CV {{ p.nombre }}</title>
+<style>
+@page { size: A4; margin: 0 }
+* { box-sizing: border-box; margin: 0; padding: 0 }
+body { font: 10pt/1.45 "Segoe UI", Arial, sans-serif; color: #2b3647; -webkit-print-color-adjust: exact }
+header { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 34px 56px 28px;
+  background: linear-gradient(100deg, #eef5fd 0%, #e6ecfb 45%, #cdeff5 100%); border-bottom: 3px solid #1b6f80 }
+h1 { font-size: 25pt; line-height: 1.1; color: #0b1424; letter-spacing: -.4px }
+.titular { color: #17606f; font-weight: 600; font-size: 12pt; margin: 5px 0 9px }
+.datos span:not(:last-child)::after { content: " | "; white-space: pre }
+.foto { width: 112px; height: 112px; object-fit: cover; border-radius: 22px; flex: none }
+main { padding: 4px 56px 24px }
+h2 { font-size: 13.5pt; color: #0b1424; margin: 17px 0 5px }
+h3 { font-size: 10.5pt; color: #0b1424; margin-top: 8px }
+.sub { color: #17606f; font-weight: 600; font-size: 9.5pt }
+ul { padding-left: 16px } li { margin-top: 2px } li::marker { color: #1b8a9e }
+b { color: #0b1424 }
+h2, h3, .sub { break-after: avoid } li, p { break-inside: avoid }
+</style></head><body>
+<header><div>
+  <h1>{{ p.nombre }}</h1>
+  <p class="titular">{{ cv.titular }}</p>
+  <p class="datos">{% for d in [p.telefono, p.email, p.ciudad] if d %}<span>{{ d }}</span>{% endfor %}</p>
+  <p class="datos">{% for d in p.enlaces %}<span>{{ d }}</span>{% endfor %}</p>
+</div>{% if foto %}<img class="foto" src="{{ foto }}" alt="">{% endif %}</header>
+<main>
+  <h2>Perfil profesional</h2><p>{{ cv.resumen }}</p>
+  {% if cv.conocimientos %}<h2>Conocimientos técnicos</h2>
+  {% for g in cv.conocimientos if g['items'] %}<p><b>{{ g.grupo }}:</b> {{ g['items']|join(', ') }}</p>{% endfor %}{% endif %}
+  {% if cv.experiencia %}<h2>Experiencia laboral</h2>
+  {% for e in cv.experiencia %}<h3>{{ e.puesto }}</h3><p class="sub">{{ e.empresa }} | {{ e.fechas }}</p>
+  <ul>{% for x in e.puntos %}<li>{{ x }}</li>{% endfor %}</ul>{% endfor %}{% endif %}
+  {% if cv.formacion %}<h2>Formación académica</h2>
+  {% for f in cv.formacion %}<h3>{{ f.titulo }}</h3><p class="sub">{{ f.centro }} | {{ f.fechas }}</p>{% endfor %}{% endif %}
+  {% if cv.cursos %}<h2>Cursos</h2><ul>{% for c in cv.cursos %}<li>{{ c }}</li>{% endfor %}</ul>{% endif %}
+  {% if cv.idiomas %}<h2>Idiomas</h2><p>{{ cv.idiomas|join(' | ') }}</p>{% endif %}
+</main></body></html>

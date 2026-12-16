@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block titulo %}Ajustes{% endblock %}{% block contenido %}
+<h1>Ajustes</h1><form method="post" action="/ajustes" class="formulario">
+<fieldset class="rejilla"><legend>Dónde y qué buscas</legend>
+<label>Desde dónde se miden los km<input name="base" list="municipios" value="{{ ajustes.base }}" required></label><datalist id="municipios">{% for m in municipios %}<option value="{{ m }}">{% endfor %}</datalist>
+<label>Radio en km<input name="radio" type="number" min="1" max="1000" value="{{ ajustes.radio }}" required></label>
+<label>Latitud exacta (opcional)<input name="base_lat" inputmode="decimal" value="{{ ajustes.base_lat }}" placeholder="36.778"></label><label>Longitud exacta (opcional)<input name="base_lon" inputmode="decimal" value="{{ ajustes.base_lon }}" placeholder="-6.352"></label>
+<p class="suave ancho">Los km son aproximados por carretera. Para Huelva se cuenta el rodeo por Sevilla.</p>
+<label class="ancho">Qué buscas ahora<select name="modo"><option value="practicas" {% if ajustes.modo == 'practicas' %}selected{% endif %}>Prácticas / Dual ahora</option><option value="empleo" {% if ajustes.modo == 'empleo' %}selected{% endif %}>Empleo 2028</option></select></label>
+<label class="check"><input type="checkbox" name="teletrabajo" {% if ajustes.teletrabajo %}checked{% endif %}> Incluir teletrabajo en toda España</label>
+<label class="check"><input type="checkbox" name="practicas" {% if ajustes.practicas %}checked{% endif %}> Incluir prácticas y becas</label>
+<label class="ancho">Palabras que se buscan (una por línea, máximo 8)<textarea name="terminos" rows="6">{{ ajustes.terminos|join('\n') }}</textarea></label></fieldset>
+<fieldset class="pesos"><legend>Qué pesa más en la nota</legend>{% for c, n in [('puesto', 'Puesto'), ('conocimientos', 'Conocimientos'), ('experiencia', 'Experiencia'), ('distancia', 'Distancia'), ('condiciones', 'Condiciones')] %}<label>{{ n }}<input type="number" name="peso_{{ c }}" min="0" max="100" value="{{ ajustes.pesos[c] }}"></label>{% endfor %}</fieldset>
+<fieldset id="prueba"><legend>Al aplicar</legend><label class="check"><input type="checkbox" name="modo_prueba" {% if ajustes.modo_prueba %}checked{% endif %}> Modo prueba: simular y no enviar nada</label>
+<label class="check"><input type="checkbox" name="con_foto" {% if ajustes.con_foto %}checked{% endif %}> Poner mi foto en el CV</label></fieldset>
+<button class="principal">Guardar ajustes</button></form>
+
+{% if WEB %}<section class="bloque"><h2>Tus datos</h2><p>Se guardan solo en este navegador. Si borras los datos de navegación, se pierden: exporta tu perfil en <a href="/perfil">Mi perfil</a>.</p><p>La búsqueda automática, las alertas por email y la IA están en la <a href="https://github.com/AlvaroG-code/rastreador-ofertas" target="_blank" rel="noopener noreferrer">app para PC</a>.</p></section>{% else %}<section class="bloque"><h2>Portales</h2>
+<table><thead><tr><th>Portal</th><th>Estado</th><th>Cómo funciona</th></tr></thead><tbody>
+<tr><th>Tecnoempleo, Infoempleo y Ticjob</th><td>Activos</td><td>La app lee sus ofertas al pulsar «Buscar ofertas». No necesitan clave.</td></tr>
+<tr><th>InfoJobs, LinkedIn e Indeed</th><td>{{ 'Alertas activas' if estado.correo else 'Copiar y pegar' }}</td><td>No admiten robots. Puedes pegar sus resultados en la pantalla de Ofertas, o recibirlos solos con las alertas por email (gratis):
+<ol><li>Crea una alerta de empleo en cada portal.</li><li>En Gmail, crea un filtro con De: <code>linkedin.com OR indeed.com OR infojobs.net</code> y aplícale la etiqueta <code>Ofertas</code>.</li><li>Crea una <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer">contraseña de aplicación</a> de Google. Pide verificación en dos pasos.</li><li>Escribe tu correo y esa contraseña en el archivo <code>.env</code> de la carpeta de la app. No hace falta reiniciar.</li></ol></td></tr>
+{% if estado.infojobs %}<tr><th>API de InfoJobs</th><td>{{ 'Conectado' if conectada else 'Busca, pero no aplica' }}</td><td>Dirección de retorno: <code>{{ retorno }}</code><form method="post" action="/infojobs/conectar"><button>{{ 'Volver a conectar mi cuenta' if conectada else 'Conectar mi cuenta' }}</button></form></td></tr>{% endif %}
+{% if estado.adzuna %}<tr><th>Adzuna</th><td>Configurado</td><td>Usa tu clave.</td></tr>{% endif %}{% if estado.jooble %}<tr><th>Jooble</th><td>Configurado</td><td>Usa tu clave.</td></tr>{% endif %}
+<tr><th>IA (opcional)</th><td>{{ 'Configurada' if ia else 'Sin clave' }}</td><td>Clave de la API de Claude, con saldo. Se paga por uso.</td></tr></tbody></table></section>
+{% endif %}
+<section class="bloque"><h2>Ofertas de ejemplo</h2><form method="post" action="/ejemplos" class="acciones">{% if hay_demo %}<button name="accion" value="borrar" data-confirma="¿Borrar las ofertas de ejemplo y sus simulacros?">Borrar las de ejemplo</button>{% else %}<button name="accion" value="cargar">Cargar ofertas de ejemplo</button>{% endif %}</form></section>{% endblock %}

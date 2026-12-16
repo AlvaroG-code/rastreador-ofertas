@@ -1,0 +1,69 @@
+{% extends "base.html" %}{% block titulo %}{{ o.titulo }}{% endblock %}{% block contenido %}
+<p><a href="/">← Todas las ofertas</a></p>
+<div class="cabecera"><div><h1>{{ o.titulo }}</h1>
+<p>{{ o.empresa or 'Empresa sin indicar' }} · {{ o.ubicacion or 'Ubicación sin indicar' }}</p>
+<p class="suave">{{ NOMBRES[o.fuente] }}{% if o.contrato %} · {{ o.contrato }}{% endif %}{% if o.salario %} · {{ o.salario }}{% endif %} · {{ ESTADOS[o.estado] }}</p>
+{% if o.demo %}<p class="alerta">Oferta inventada de ejemplo. Aquí todo es un simulacro.</p>{% endif %}</div>
+<div class="acciones">{% if o.url %}<a class="boton" href="{{ o.url }}" target="_blank" rel="noopener noreferrer">Ver oferta original</a>{% endif %}
+{% for x in o.otras if x.url %}<a class="boton" href="{{ x.url }}" target="_blank" rel="noopener noreferrer">En {{ NOMBRES[x.fuente] }}</a>{% endfor %}
+{% if o.estado in ('nueva', 'interesa') %}<form method="post" action="/oferta/{{ o.id }}/estado"><input type="hidden" name="volver" value="/"><button name="estado" value="descartada">Descartar</button></form>{% endif %}</div></div>
+
+<div class="columnas"><section>
+  <div class="veredicto {{ p.veredicto }}"><b>{{ p.nota }}</b><div><h2>{{ VEREDICTOS[p.veredicto] }}</h2><p>Nota sobre 100 según tu perfil y tus ajustes.</p></div></div>
+  <table class="partes"><thead><tr><th>Criterio</th><th>Por qué</th><th class="num">Puntos</th></tr></thead><tbody>
+  {% for x in p.partes %}<tr><th>{{ x.nombre }}</th><td>{{ x.motivo }}</td><td class="num">{{ '%g'|format(x.puntos) }} / {{ x.maximo }}</td></tr>{% endfor %}</tbody></table>
+  {% for c in p.correcciones %}<p class="suave">{{ c }}</p>{% endfor %}
+  {% for a in p.alertas %}<p class="alerta">{{ a.texto }}</p>{% endfor %}
+  {% if p.coinciden %}<h3>Lo que piden y tienes</h3><p>{{ p.coinciden|join(', ') }}</p>{% endif %}
+  {% if p.faltan %}<h3>Lo que piden y te falta</h3><p>{{ p.faltan|join(', ') }}</p><p class="suave">No se pondrá en tu CV. Si ya lo sabes, añádelo en <a href="/perfil">Mi perfil</a>.</p>{% endif %}
+</section><section>
+  <h2>Descripción</h2>
+  {% if p.incompleta %}<p class="alerta">Información incompleta. Abre la oferta, copia el texto y pégalo aquí para que la nota sea fiable.</p>{% endif %}
+  {% if o.descripcion %}<div class="texto">{{ o.descripcion }}</div>{% endif %}
+  <details {% if p.incompleta %}open{% endif %}><summary>Cambiar la descripción</summary><form method="post" action="/oferta/{{ o.id }}/descripcion">
+  <label>Texto de la oferta<textarea name="descripcion" rows="8">{{ o.descripcion }}</textarea></label><button>Guardar y volver a puntuar</button></form></details>
+</section></div>
+
+<section id="cv" class="bloque"><h2>CV y carta para esta oferta</h2>
+{% if not doc %}<p>Se crean solo con datos de tu perfil, ordenados según lo que pide la oferta. Después puedes cambiarlos.</p>
+<form method="post" action="/oferta/{{ o.id }}/cv"><button class="principal">Generar CV y carta</button></form>
+{% else %}
+<div class="acciones">{% if WEB %}<a class="boton" href="/oferta/{{ o.id }}/cv.pdf">Guardar como PDF</a>{% else %}<a class="boton" href="/oferta/{{ o.id }}/cv.pdf" target="_blank">Ver PDF</a><a class="boton" href="/oferta/{{ o.id }}/cv.pdf?descargar=1">Descargar PDF</a>{% endif %}
+<form method="post" action="/oferta/{{ o.id }}/cv" data-confirma="Se perderán los cambios que hayas hecho a mano. ¿Volver a generar?"><button>Volver a generar</button></form>
+{% if ia %}<form method="post" action="/oferta/{{ o.id }}/cv/ia" data-confirma="Se enviará tu perfil (sin nombre, teléfono ni email) y la oferta a la API de Claude, y se cambiarán los textos actuales. ¿Seguir?"><button data-espera="Redactando…">Mejorar con IA</button></form>{% endif %}</div>
+{% if extra %}<p class="alerta">El CV menciona {{ extra|join(', ') }}, que no está en tu perfil. Quítalo si no es verdad.</p>{% endif %}
+<form method="post" action="/oferta/{{ o.id }}/cv/guardar" class="columnas"><div>
+  <label>Titular<input name="titular" value="{{ doc.cv.titular }}"></label>
+  <label>Perfil profesional<textarea name="resumen" rows="5">{{ doc.cv.resumen }}</textarea></label>
+  <label>Conocimientos (una línea por grupo)<textarea name="conocimientos" rows="5">{% for g in doc.cv.conocimientos %}{{ g.grupo }}: {{ g['items']|join(', ') }}
+{% endfor %}</textarea></label>
+  {% for e in doc.cv.experiencia %}<label>{{ e.puesto }}<textarea name="puntos_{{ loop.index0 }}" rows="4">{{ e.puntos|join('\n') }}</textarea></label>{% endfor %}
+</div><div><label>Carta de presentación<textarea id="carta" name="carta" rows="20">{{ doc.carta }}</textarea></label>
+  <div class="acciones"><button class="principal">Guardar cambios</button><button type="button" data-copiar="#carta">Copiar carta</button></div></div></form>
+{% endif %}</section>
+
+<section id="aplicar" class="bloque"><h2>Aplicar</h2>
+{% if cand %}<p>{{ 'Simulacro hecho' if cand.simulada else 'Aplicaste' }} el {{ cand.fecha[8:10] }}/{{ cand.fecha[5:7] }}/{{ cand.fecha[:4] }} · {{ METODOS[cand.metodo] }}. {% if cand.pdf %}<a href="/enviado/{{ o.id }}" target="_blank">Ver el CV de esa candidatura</a>{% endif %}</p>
+<form method="post" action="/oferta/{{ o.id }}/deshacer" data-confirma="¿Quitar esta candidatura del seguimiento?"><button>{{ 'Borrar simulacro' if cand.simulada else 'Quitar del seguimiento' }}</button></form>
+{% elif not doc %}<p class="suave">Primero genera el CV.</p>
+{% else %}
+{% if simulacro %}<p class="alerta">{{ 'Es una oferta de ejemplo' if o.demo else 'Modo prueba activado' }}: se guardará como simulacro y no se enviará nada.</p>{% endif %}
+{% if respuestas %}<details><summary>Mis respuestas guardadas</summary><dl>{% for r in respuestas %}<dt>{{ r.pregunta }}</dt><dd><span id="r{{ loop.index }}">{{ r.respuesta }}</span> <button type="button" class="mini" data-copiar="#r{{ loop.index }}">Copiar</button></dd>{% endfor %}</dl></details>{% endif %}
+{% if via == 'infojobs' %}
+<p>La app te inscribe en InfoJobs con esta carta y con <b>el CV principal que tienes guardado en InfoJobs</b>. El PDF adaptado no se puede adjuntar por esta vía.</p>
+<form method="post" action="/oferta/{{ o.id }}/aplicar">
+{% if preguntas %}{% for q in preguntas.cerradas %}<label>{{ q.question }}<select name="k_{{ q.id }}" required><option value="">Elige</option>{% for a in q.answers %}<option value="{{ a.id }}">{{ a.answer }}</option>{% endfor %}</select></label>{% endfor %}
+{% for q in preguntas.abiertas %}<label>{{ q.question }}<textarea name="a_{{ q.id }}" rows="3" required></textarea></label>{% endfor %}{% endif %}
+<label class="check"><input type="checkbox" name="confirmo" value="si" required> He leído la carta y quiero inscribirme en «{{ o.titulo }}»</label>
+<button class="principal" name="accion" value="infojobs" data-espera="Enviando…">{{ 'Simular inscripción' if simulacro else 'Inscribirme en InfoJobs' }}</button></form>
+{% elif via == 'email' %}
+<p>Se crea un borrador en tu Gmail para <b>{{ o.email }}</b> con la carta y el PDF. Lo envías tú.</p>
+<form method="post" action="/oferta/{{ o.id }}/aplicar" class="acciones"><button class="principal" name="accion" value="borrador" data-espera="Creando…">{{ 'Simular borrador' if simulacro else 'Crear borrador en Gmail' }}</button>
+{% if not simulacro %}<button name="accion" value="hecho">Ya he aplicado</button>{% endif %}</form>
+{% else %}
+<ol class="pasos"><li><a href="/oferta/{{ o.id }}/cv.pdf?descargar=1">Descarga el CV en PDF</a></li>
+<li><button type="button" class="mini" data-copiar="#carta">Copia la carta</button></li>
+<li>{% if o.url_externa or o.url %}<a href="{{ o.url_externa or o.url }}" target="_blank" rel="noopener noreferrer">Abre la oferta</a> y envía tu candidatura{% elif o.email %}Envía un correo a <b>{{ o.email }}</b> con la carta y el PDF{% else %}Aplica en la web de la oferta{% endif %}</li>
+<li>Vuelve aquí y márcalo:</li></ol>
+<form method="post" action="/oferta/{{ o.id }}/aplicar"><button class="principal" name="accion" value="hecho" data-espera="Guardando…">{{ 'Simular que he aplicado' if simulacro else 'Ya he aplicado' }}</button></form>
+{% endif %}{% endif %}</section>{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block titulo %}Estadísticas{% endblock %}{% block contenido %}
+<h1>Estadísticas</h1>
+{% if solo_demo %}<p class="aviso atencion">Estos datos salen de las ofertas de ejemplo. Serán útiles cuando tengas ofertas reales.</p>{% endif %}
+<div class="columnas"><section><h2>Qué te conviene aprender</h2>
+<p class="suave">Lo que más piden las {{ base }} ofertas de sistemas y soporte guardadas y no está en tu perfil.</p>
+{% if faltan %}<table><thead><tr><th>Conocimiento</th><th></th><th class="num">Ofertas</th></tr></thead><tbody>{% for c, n in faltan %}<tr><th>{{ c }}</th><td><meter min="0" max="{{ base }}" value="{{ n }}">{{ n }}</meter></td><td class="num">{{ n }}</td></tr>{% endfor %}</tbody></table>{% else %}<p>Aún no hay datos.</p>{% endif %}
+{% if tengo %}<h3>Lo que ya tienes y más piden</h3><p>{% for c, n in tengo %}{{ c }} ({{ n }}){{ ', ' if not loop.last }}{% endfor %}</p>{% endif %}</section>
+<section><h2>Qué portal te funciona</h2><p class="suave">Solo cuentan las candidaturas reales. Con 5 o más en un portal, la app usa este dato para desempatar ofertas con la misma nota.</p>
+{% if portales %}<table><thead><tr><th>Portal</th><th class="num">Enviadas</th><th class="num">Respuestas</th><th class="num">Entrevistas</th></tr></thead><tbody>{% for x in portales %}<tr><th>{{ NOMBRES[x.fuente] }}</th><td class="num">{{ x.total }}</td><td class="num">{{ x.respuestas }}</td><td class="num">{{ x.entrevistas }} ({{ x.tasa }} %)</td></tr>{% endfor %}</tbody></table>{% else %}<p>Todavía no hay candidaturas reales.</p>{% endif %}</section></div>{% endblock %}

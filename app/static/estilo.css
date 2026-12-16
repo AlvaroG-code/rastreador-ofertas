@@ -1,0 +1,82 @@
+:root { color-scheme: light dark; --fondo: #f3f6f8; --papel: #fff; --tinta: #14263a; --suave: #55677a; --linea: #d5dee5;
+  --marca: #17606f; --marca-texto: #fff; --buena: #1d6b45; --buena-f: #dff2e7; --dudosa: #7a5200; --dudosa-f: #fbeecb;
+  --mala: #55606c; --mala-f: #e6eaee; --error: #a02c2c; --error-f: #fbe3e1 }
+@media (prefers-color-scheme: dark) { :root { --fondo: #0f1a24; --papel: #172531; --tinta: #e6edf3; --suave: #9fb0bf; --linea: #2c3e4d;
+  --marca: #6cc5d6; --marca-texto: #08222a; --buena: #8adbb0; --buena-f: #173a2a; --dudosa: #f0cd7c; --dudosa-f: #3d3115;
+  --mala: #b1bcc7; --mala-f: #273541; --error: #f3a6a0; --error-f: #442221 } }
+* { box-sizing: border-box }
+body { margin: 0; background: var(--fondo); color: var(--tinta); font: 16px/1.5 "Segoe UI", system-ui, sans-serif }
+main { max-width: 1080px; margin: 0 auto; padding: 28px 20px 80px }
+h1 { font-size: 1.75rem; line-height: 1.2; margin: 0 0 6px; letter-spacing: -.01em; text-wrap: balance }
+h2 { font-size: 1.15rem; margin: 0 0 8px } h3 { font-size: 1rem; margin: 18px 0 4px } p { margin: 4px 0 } a { color: var(--marca) }
+.suave { color: var(--suave); font-size: .92rem } code { font-size: .9em; overflow-wrap: anywhere }
+
+.barra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; padding: 12px 20px; background: var(--papel); border-bottom: 1px solid var(--linea) }
+.marca { font-weight: 700; color: var(--tinta); text-decoration: none }
+nav { display: flex; flex-wrap: wrap; gap: 4px }
+nav a { padding: 6px 11px; border-radius: 6px; text-decoration: none; color: var(--suave) }
+nav a:hover { color: var(--tinta) } nav a[aria-current] { background: var(--mala-f); color: var(--tinta); font-weight: 600 }
+.prueba { margin-left: auto; background: var(--dudosa-f); color: var(--dudosa); padding: 4px 10px; border-radius: 6px; font-size: .88rem; text-decoration: none }
+.cabecera { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap; margin-bottom: 20px }
+.cabecera > div:first-child { flex: 1 1 380px }
+
+button, .boton { font: inherit; display: inline-block; padding: 8px 14px; border: 1px solid var(--linea); border-radius: 7px; background: var(--papel); color: var(--tinta); cursor: pointer; text-decoration: none }
+button:hover, .boton:hover { border-color: var(--marca) } button:disabled { opacity: .6; cursor: wait }
+.principal { background: var(--marca); border-color: var(--marca); color: var(--marca-texto); font-weight: 600 }
+.mini { padding: 2px 9px; font-size: .88rem }
+:focus-visible { outline: 3px solid var(--marca); outline-offset: 2px }
+.acciones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 }
+
+.aviso { padding: 10px 14px; border-radius: 7px; margin: 0 0 12px; background: var(--dudosa-f); color: var(--dudosa) }
+.aviso.ok { background: var(--buena-f); color: var(--buena) } .aviso.error { background: var(--error-f); color: var(--error) }
+.aviso a { color: inherit } .alerta { color: var(--dudosa); font-size: .94rem }
+
+label { display: block; font-size: .92rem; color: var(--suave); margin: 8px 0 }
+input:not([type=checkbox]), select, textarea { display: block; width: 100%; margin-top: 3px; padding: 8px 10px; font: inherit; font-size: 1rem; color: var(--tinta); background: var(--papel); border: 1px solid var(--linea); border-radius: 6px }
+textarea { resize: vertical }
+.check { display: flex; gap: 8px; align-items: center; color: var(--tinta) }
+.check input { width: 18px; height: 18px; accent-color: var(--marca); flex: none }
+summary { cursor: pointer; color: var(--marca); padding: 4px 0 }
+.caja { background: var(--papel); border: 1px solid var(--linea); border-radius: 8px; padding: 8px 16px; margin-bottom: 18px }
+.rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 4px 18px } .ancho { grid-column: 1 / -1 }
+.filtros { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin-bottom: 12px }
+.filtros label { display: flex; align-items: center; gap: 7px; margin: 0 } .filtros select { width: auto; margin: 0; padding: 5px 8px }
+.pestanas { display: flex; flex-wrap: wrap; gap: 6px; width: 100% } .pestanas span { color: var(--suave); font-variant-numeric: tabular-nums }
+.pestanas [aria-pressed] { border-color: var(--marca); font-weight: 600; box-shadow: inset 0 0 0 1px var(--marca) }
+
+.lista { list-style: none; margin: 14px 0 0; padding: 0; background: var(--papel); border: 1px solid var(--linea); border-radius: 8px }
+.lista li { display: flex; gap: 18px; padding: 16px; align-items: flex-start } .lista li + li { border-top: 1px solid var(--linea) }
+.cuerpo { flex: 1; min-width: 0 } .cuerpo p { margin: 2px 0 } .cuerpo h2 { margin: 0; font-size: 1.08rem }
+.cuerpo h2 a { color: var(--tinta); text-decoration: none } .cuerpo h2 a:hover { text-decoration: underline }
+.nota { width: 92px; flex: none; text-align: center; padding: 8px 4px; border-radius: 8px; font-size: .8rem; line-height: 1.25 }
+.nota b, .veredicto > b { display: block; font-size: 1.7rem; line-height: 1.1; font-variant-numeric: tabular-nums }
+.buena { background: var(--buena-f); color: var(--buena) } .dudosa { background: var(--dudosa-f); color: var(--dudosa) } .mala { background: var(--mala-f); color: var(--mala) }
+.vacio { text-align: center; padding: 40px 20px; color: var(--suave) } .lista li.vacio { display: block }
+.vacio h2 { color: var(--tinta) } .vacio form { margin-top: 14px }
+
+.columnas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr)); gap: 28px 36px } .columnas > * { min-width: 0 }
+.veredicto { display: flex; gap: 16px; align-items: center; padding: 14px 18px; border-radius: 8px } .veredicto > b { font-size: 2.6rem }
+.veredicto h2, .veredicto p { margin: 0 }
+table { width: 100%; border-collapse: collapse; margin: 10px 0 }
+th, td { text-align: left; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--linea); vertical-align: top; font-weight: 400 }
+tbody th { font-weight: 600 } thead th { color: var(--suave); font-size: .88rem }
+.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums } meter { width: 100%; min-width: 60px }
+.texto { white-space: pre-line; overflow-wrap: anywhere; max-height: 420px; overflow: auto; max-width: 68ch }
+.bloque { border-top: 1px solid var(--linea); margin-top: 32px; padding-top: 24px }
+.pasos li { margin: 8px 0 } dt { font-weight: 600; margin-top: 8px } dd { margin: 0 }
+
+.formulario { max-width: 860px } .formulario > .principal { margin-top: 20px }
+fieldset { border: 0; border-top: 1px solid var(--linea); margin: 22px 0 0; padding: 14px 0 0; min-width: 0 }
+legend { font-weight: 600; font-size: 1.1rem; padding: 0 12px 0 0 }
+.fila { display: grid; grid-template-columns: 2fr 1.6fr 1fr; gap: 0 14px; align-items: end } .fila.dos { grid-template-columns: 1fr 1fr }
+.pesos { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0 14px; align-items: end }
+@media (max-width: 620px) {
+  .lista li { flex-wrap: wrap; gap: 10px 14px } .nota { width: 76px } .lista .nota + .cuerpo { flex: 0 0 calc(100% - 90px) }
+  .fila, .fila.dos { grid-template-columns: 1fr } .prueba { margin-left: 0 }
+}
+
+td code { overflow-wrap: anywhere; }
+td ol { padding-left: 1.2em; }
+@media (max-width: 600px) { .bloque table, .bloque tbody, .bloque tr, .bloque th, .bloque td { display: block; width: auto; } .bloque thead { display: none; } }
+.aviso.acciones { justify-content: space-between }
+.carga { max-width: 34rem; margin: 18vh auto 0; text-align: center } .carga progress { width: 100%; accent-color: var(--marca) }
