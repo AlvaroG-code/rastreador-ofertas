@@ -69,7 +69,7 @@ def buscar_municipio(ubicacion: str) -> str | None:
     """Encuentra el municipio en textos como 'Jerez de la Frontera, Cádiz (Híbrido)'."""
     texto = normalizar(ubicacion)
     # "Provincia de Cádiz" no es la ciudad de Cádiz: no se puede saber la distancia.
-    if not texto or re.search(r"provincia|alrededores|area de", texto):
+    if not texto or re.search(r"provincia|area de", texto):
         return None
     for parte in [*re.split(r"[,(/|·]|\s[-–]\s", texto), texto]:
         for nombre in _NOMBRES:

@@ -3,7 +3,7 @@
   <h1>Ofertas a {{ ajustes.radio }} km de {{ 'tu punto' if ajustes.base_lat else ajustes.base }}</h1>
   <p class="suave">{{ 'Prácticas / Dual ahora' if ajustes.modo == 'practicas' else 'Empleo 2028' }}{% if ajustes.teletrabajo %} · incluye teletrabajo en toda España{% endif %} · <a href="/ajustes">cambiar</a></p>
 </div>{% if not WEB %}<form method="post" action="/buscar"><button class="principal" data-espera="Buscando… tarda 1 o 2 minutos">Buscar ofertas</button></form>{% endif %}</div>
-{% if WEB %}<p class="suave">Versión web: añade ofertas a mano o pega resultados. Para que las busque sola, usa la <a href="https://github.com/AlvaroG-code/rastreador-ofertas" target="_blank" rel="noopener noreferrer">app para PC</a>.</p>{% endif %}
+{% if WEB %}<p class="suave">Versión web: no busca sola. Añade ofertas a mano, pega resultados o importa en <a href="/perfil#copia">Mi perfil</a> las que encuentre la <a href="https://github.com/AlvaroG-code/rastreador-ofertas" target="_blank" rel="noopener noreferrer">app para PC</a>.</p>{% endif %}
 
 {% if insistir %}<p class="aviso atencion">Llevas 7 días o más sin respuesta en {{ insistir|length }} candidatura{{ 's' if insistir|length > 1 }}. <a href="/seguimiento">Ver cuáles</a></p>{% endif %}
 

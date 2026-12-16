@@ -1,5 +1,4 @@
 """Rastreador de ofertas: app web local."""
-import json
 import re
 import uuid
 from collections import Counter
@@ -12,7 +11,7 @@ from fastapi.templating import Jinja2Templates
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import aplicar, config, db, ia, perfil as mod_perfil
+from . import aplicar, config, copia, db, ia, perfil as mod_perfil
 from .cv import crear_basico, crear_pdf, no_demostrados, nombre_pdf, texto_cv
 from .distancia import MUNICIPIOS, buscar_municipio
 from .fuentes import CONECTORES, NOMBRES, ErrorFuente, buscar_todo, correo, demo, infojobs
@@ -383,22 +382,20 @@ async def guardar_perfil(request: Request):
 
 
 @app.get("/perfil/exportar")
-def exportar_perfil():
-    return Response(json.dumps(mod_perfil.leer(), ensure_ascii=False, indent=2), media_type="application/json",
-                    headers={"Content-Disposition": 'attachment; filename="perfil.json"'})
+def exportar_datos():
+    return Response(copia.exportar(), media_type="application/json",
+                    headers={"Content-Disposition": 'attachment; filename="mis-datos-rastreador.json"'})
 
 
 @app.post("/perfil/importar")
-async def importar_perfil(request: Request):
+async def importar_datos(request: Request):
     archivo = (await request.form()).get("archivo")
     try:
-        crudo = await archivo.read(1_000_001)
-        if len(crudo) > 1_000_000:
-            raise ValueError("demasiado grande")
-        mod_perfil.guardar(mod_perfil.importar(json.loads(crudo.decode("utf-8-sig"))))
-        avisar("Perfil importado.")
+        crudo = await archivo.read(copia.MAXIMO + 1)
+        avisar(await run_in_threadpool(copia.importar, crudo))
+        return ir("/")
     except (ValueError, AttributeError, RecursionError):
-        avisar("Ese archivo no es un perfil exportado desde esta app.", "error")
+        avisar("Ese archivo no es una copia hecha con esta app.", "error")
     return ir("/perfil")
 
 

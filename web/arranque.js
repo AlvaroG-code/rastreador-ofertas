@@ -87,6 +87,7 @@ async function visitar(url, { metodo = "GET", tipo, cuerpo, historial = "push" }
     r = await llamar("GET", url.split("#")[0]);
   }
   if (metodo !== "GET") await guardar();
+  if (url !== "/perfil" && metodo === "POST") navigator.storage?.persist?.();  // pide al navegador que no borre los datos
   const texto = new TextDecoder().decode(r.cuerpo);
   const [ruta, ancla] = url.split("#");
   if (/\/cv\.pdf|^\/enviado\//.test(ruta) && r.estado === 200) return imprimir(texto);

@@ -109,9 +109,12 @@ def extraer(html: str, fecha: str = "") -> list[tuple[str, dict]]:
             lugar = next((t for t in trozos[:5] if buscar_municipio(t) or re.search(r"remoto|teletrabajo|provincia", normalizar(t))), "")
             empresa = next((t for t in trozos[:3] if t != lugar and len(t) < 80), "")
             ubicacion = lugar if len(lugar) < 120 else ""
+            if portal == "linkedin" and " · " in resto[0]:  # aquí el lugar es siempre lo último
+                empresa, ubicacion = (x.strip()[:120] for x in resto[0].rsplit(" · ", 1))
         salida.append((portal, {
             "externo_id": ident, "titulo": o["titulo"], "empresa": empresa, "ubicacion": ubicacion, "url": o["url"],
-            "descripcion": "\n".join(resto)[:1500], "publicada": fecha}))
+            "descripcion": "\n".join(resto)[:1500], "publicada": fecha,
+            "remoto": portal == "linkedin" and "(en remoto)" in normalizar(ubicacion)}))
     return salida
 
 

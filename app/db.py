@@ -174,6 +174,15 @@ def guardar_candidatura(oferta_id: int, metodo: str, simulada: bool, pdf: str, c
         con.execute("UPDATE ofertas SET estado='aplicada' WHERE id=?", (oferta_id,))
 
 
+def restaurar_candidatura(oferta_id: int, c: dict):
+    """Recupera una candidatura de una copia. El PDF enviado no va en la copia."""
+    fecha = datetime.fromisoformat(str(c.get("fecha"))).isoformat(timespec="seconds")
+    with conectar() as con:
+        con.execute("INSERT INTO candidaturas (oferta_id, metodo, simulada, fecha, carta, notas) VALUES (?,?,?,?,?,?)",
+                    (oferta_id, str(c.get("metodo") or "asistido"), int(bool(c.get("simulada"))), fecha,
+                     str(c.get("carta") or ""), str(c.get("notas") or "")))
+
+
 def candidatura(oferta_id: int) -> dict | None:
     with conectar() as con:
         f = con.execute("SELECT * FROM candidaturas WHERE oferta_id=?", (oferta_id,)).fetchone()

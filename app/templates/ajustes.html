@@ -14,7 +14,7 @@
 <label class="check"><input type="checkbox" name="con_foto" {% if ajustes.con_foto %}checked{% endif %}> Poner mi foto en el CV</label></fieldset>
 <button class="principal">Guardar ajustes</button></form>
 
-{% if WEB %}<section class="bloque"><h2>Tus datos</h2><p>Se guardan solo en este navegador. Si borras los datos de navegación, se pierden: exporta tu perfil en <a href="/perfil">Mi perfil</a>.</p><p>La búsqueda automática, las alertas por email y la IA están en la <a href="https://github.com/AlvaroG-code/rastreador-ofertas" target="_blank" rel="noopener noreferrer">app para PC</a>.</p></section>{% else %}<section class="bloque"><h2>Portales</h2>
+{% if WEB %}<section class="bloque"><h2>Tus datos</h2><p>Se guardan solo en este navegador. Si borras los datos de navegación, se pierden: guarda una copia en <a href="/perfil">Mi perfil</a>.</p><p>La búsqueda automática, las alertas por email y la IA están en la <a href="https://github.com/AlvaroG-code/rastreador-ofertas" target="_blank" rel="noopener noreferrer">app para PC</a>.</p></section>{% else %}<section class="bloque"><h2>Portales</h2>
 <table><thead><tr><th>Portal</th><th>Estado</th><th>Cómo funciona</th></tr></thead><tbody>
 <tr><th>Tecnoempleo, Infoempleo y Ticjob</th><td>Activos</td><td>La app lee sus ofertas al pulsar «Buscar ofertas». No necesitan clave.</td></tr>
 <tr><th>InfoJobs, LinkedIn e Indeed</th><td>{{ 'Alertas activas' if estado.correo else 'Copiar y pegar' }}</td><td>No admiten robots. Puedes pegar sus resultados en la pantalla de Ofertas, o recibirlos solos con las alertas por email (gratis):

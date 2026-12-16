@@ -10,7 +10,7 @@
 {% if ajustes.modo_prueba %}<a class="prueba" href="/ajustes#prueba">Modo prueba: no se envía nada</a>{% endif %}
 </header>
 <main>
-{% if de_ejemplo %}<form method="post" action="/empezar" class="aviso acciones"><span>Estás viendo un perfil y unas ofertas inventadas para probar.</span><button>Empezar con mis datos</button></form>{% endif %}
+{% if de_ejemplo %}<form method="post" action="/empezar" class="aviso acciones"><span>Estás viendo un perfil y unas ofertas inventadas para probar.</span><a class="boton" href="/perfil#copia">Importar mis datos</a> <button>Empezar de cero</button></form>{% endif %}
 {% for tipo, texto in avisos %}<p class="aviso {{ tipo }}" role="status">{{ texto }}</p>{% endfor %}
 {% block contenido %}{% endblock %}
 </main></body></html>

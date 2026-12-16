@@ -29,11 +29,11 @@ CATALOGO = {
     "Monitorización": r"\bzabbix\b|\bnagios\b|\bgrafana\b|\bmonitorizacion\b", "ITIL": r"\bitil\b",
     "Ciberseguridad": r"\bciberseguridad\b|\bsiem\b|\bsoc\b", "ERP": r"\berp\b|\bsap\b|\bodoo\b",
 }
-PUESTO_IDEAL = (r"tecnic\S* (?:de |en )?soporte|soporte (?:tecnico|informatic|it\b|n1|n2|a usuarios|de sistemas)|help ?desk|service ?desk|\bcau\b|"
+PUESTO_IDEAL = (r"\bsysops\b|tecnic\S* (?:de |en )?soporte|soporte (?:tecnico|informatic|it\b|n1|n2|a usuarios|de sistemas)|help ?desk|service ?desk|\bcau\b|"
                 r"microinform|sysadmin|systems? admin|it support|\bnoc\b|\basir\b|"
                 r"(?:tecnic|administrador|operador|auxiliar|ayudante|practicas|beca).{0,40}(?:sistemas|informatic|\bredes\b|\bit\b)|"
                 r"(?:sistemas|informatica|\bredes\b|\bit\b).{0,25}(?:practicas|beca|junior|trainee)")
-PUESTO_CERCANO = r"soporte|ciberseguridad|\bsoc\b|cloud|devops|infraestructura|telecomunic"
+PUESTO_CERCANO = r"soporte|middleware|kubernetes|openshift|infrastructure|\bazure\b|\bnube\b|ciberseguridad|\bsoc\b|cloud|devops|infraestructura|telecomunic"
 PUESTO_OTRO_IT = r"programador|desarrollador|developer|software|\bweb\b|\bdatos\b|\bdata\b|\bqa\b|informatic"
 PRACTICAS = r"\bpracticas\b|\bbecas?\b|\bbecari\w+|\bfct\b|\bfp dual\b|\bformacion dual\b|\btrainee\b|\binternship\b"
 SENIOR = r"\bsenior\b|\bsr\b|\bjefe\b|\bresponsable\b|\bdirector\b|\blead\b|\barquitecto\b|\bmanager\b"
@@ -90,7 +90,7 @@ def es_remota(o: dict) -> bool:
     t = texto_oferta(o) + " . " + normalizar(o.get("ubicacion"))
     return bool(o.get("remoto")) or bool(re.search(
         r"100 ?% (?:en )?(?:remoto|teletrabajo)|(?:solo|totalmente|completamente) (?:en )?(?:remoto|teletrabajo)|"
-        r"(?:remoto|teletrabajo) (?:al )?(?:100|total|completo)|full remote", t))
+        r"(?:remoto|teletrabajo) (?:al )?(?:100|total|completo)|full ?remote|^[^.]*\((?:en )?remoto\)", t))
 
 
 def alertas_de(o: dict, anos: int | None) -> list[dict]:

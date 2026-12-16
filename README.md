@@ -12,7 +12,7 @@ Busca ofertas de informática cerca de ti, les pone nota según tu perfil, crea 
 | Leer alertas de Gmail e IA opcional | No | Sí |
 | Dónde se guardan tus datos | En tu navegador | En tu PC |
 
-Para pasar tu perfil de una a otra: **Mi perfil > Exportar perfil** y, en la otra, **Importar**.
+Para pasar tus datos de una a otra: **Mi perfil > Exportar mis datos** y, en la otra, **Importar**. Al repetirlo solo se añaden las ofertas nuevas.
 
 ## Abrir la app para PC
 

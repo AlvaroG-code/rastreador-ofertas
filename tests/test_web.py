@@ -136,12 +136,12 @@ def test_buscar_sin_red(web):
 
 def test_exportar_e_importar_perfil(web, datos):
     copia = web.get("/perfil/exportar")
-    assert copia.headers["content-disposition"].startswith("attachment") and copia.json()["nombre"] == "Ana Prueba"
+    assert copia.headers["content-disposition"].startswith("attachment") and copia.json()["perfil"]["nombre"] == "Ana Prueba"
     perfil.guardar(perfil.VACIO)
     web.post("/perfil/importar", files={"archivo": ("perfil.json", copia.content)})
     assert perfil.leer() == datos
     for malo in (b"hola", b"[1]", b"{}", b'{"nombre": ""}'):
-        assert "no es un perfil" in web.post("/perfil/importar", files={"archivo": ("x.json", malo)}).text
+        assert "no es una copia" in web.post("/perfil/importar", files={"archivo": ("x.json", malo)}).text
     web.post("/perfil/importar", files={"archivo": ("x.json", b'{"nombre": "B", "experiencia": [1, {"puntos": "x"}], "cursos": {"a": 1}}')})
     assert web.get("/perfil").status_code == 200 and web.get("/").status_code == 200
 
@@ -151,12 +151,36 @@ def test_version_web(web, monkeypatch):
     perfil.guardar(perfil.EJEMPLO)
     web.post("/ejemplos", data={"accion": "cargar"})
     inicio = web.get("/").text
-    assert "Buscar ofertas" not in inicio and "Empezar con mis datos" in inicio
+    assert "Buscar ofertas" not in inicio and "Empezar de cero" in inicio
     oferta = nueva(web)
     web.post(f"/oferta/{oferta}/cv")
     assert "<h1>Ana Ejemplo</h1>" in web.get(f"/oferta/{oferta}/cv.pdf").text
-    assert "Empezar con mis datos" not in web.post("/empezar").text
+    assert "Empezar de cero" not in web.post("/empezar").text
     assert not perfil.leer()["nombre"] and all(not o["demo"] for o in db.ofertas())
     perfil.guardar({**perfil.VACIO, "nombre": "Real"})
     web.post("/empezar")  # con un perfil real no borra nada
     assert perfil.leer()["nombre"] == "Real"
+
+
+def test_copia_completa(web):
+    a, b = nueva(web), nueva(web, titulo="Operador de redes", url="https://acme.example/2")
+    web.post(f"/oferta/{a}/cv")
+    db.guardar_candidatura(a, "asistido", False, "x.pdf", "Hola")
+    db.guardar_notas(a, "llamar")
+    db.cambiar_oferta(b, estado="interesa")
+    db.guardar_ajustes({"radio": 45})
+    (config.DATOS / "foto.jpg").write_bytes(b"\xff\xd8foto")
+    copia = web.get("/perfil/exportar").content
+    antes = {o["titulo"]: o["estado"] for o in db.ofertas()}
+    cv = db.documento(a)["cv"]
+    with db.conectar() as con:
+        con.execute("DELETE FROM ofertas")
+        con.execute("DELETE FROM ajustes")
+    (config.DATOS / "foto.jpg").unlink()
+    perfil.guardar(perfil.EJEMPLO)
+    for vez in ("2 ofertas nuevas", "0 ofertas nuevas"):
+        assert vez in web.post("/perfil/importar", files={"archivo": ("c.json", copia)}).text
+    assert {o["titulo"]: o["estado"] for o in db.ofertas()} == antes and perfil.leer()["nombre"] == "Ana Prueba"
+    ident = next(o["id"] for o in db.ofertas() if o["estado"] == "aplicada")
+    assert db.documento(ident)["cv"] == cv and db.candidatura(ident)["notas"] == "llamar"
+    assert db.leer_ajustes()["radio"] == 45 and (config.DATOS / "foto.jpg").exists()

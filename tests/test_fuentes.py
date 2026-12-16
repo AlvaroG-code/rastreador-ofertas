@@ -6,7 +6,9 @@ import httpx
 import pytest
 
 from app import db
+from app.distancia import buscar_municipio
 from app.fuentes import ErrorFuente, adzuna, base, buscar_todo, correo, infojobs, jooble
+from app.puntuacion import es_remota
 
 
 def respuesta(datos, codigo=200):
@@ -155,3 +157,17 @@ def test_gmail_solo_lectura_y_borrador(monkeypatch, claves):
     assert carpeta == '"[Gmail]/Borradores"' and "Draft" in marca
     assert m["To"] == "rrhh@example.com" and m["Bcc"] is None
     assert next(m.iter_attachments()).get_filename() == "CV.pdf"
+
+
+def test_alerta_linkedin_lugar_y_teletrabajo():
+    def leer(titulo, linea):
+        html = f'<table><tr><td><a href="https://www.linkedin.com/comm/jobs/view/4012345678/?x=1">{titulo}</a><p>{linea}</p></td></tr></table>'
+        o = correo.extraer(html)[0][1]
+        return o["empresa"], o["ubicacion"], es_remota(o)
+
+    assert leer("Operador de sistemas", "ACME · España (En remoto)") == ("ACME", "España (En remoto)", True)
+    assert leer("Operador de sistemas", "ACME | Smart · Murcia (En remoto)") == ("ACME | Smart", "Murcia (En remoto)", True)
+    assert leer("Técnico N2 (remoto)", "ACME · España") == ("ACME", "España", True)
+    assert leer("Técnico de redes", "ACME · Rota (Híbrido)") == ("ACME", "Rota (Híbrido)", False)
+    assert leer("Técnico de redes", "ACME · Jerez de la Frontera y alrededores (Híbrido)")[1].startswith("Jerez")
+    assert buscar_municipio("Jerez de la Frontera y alrededores (Híbrido)") == "Jerez de la Frontera"
